@@ -1,0 +1,52 @@
+Member Mastering steps:
+
+STEP 1: Member ids from clean response table if present in history table, then update else insert. 
+STEP 2: Grab global id from history table and populate in json leaf (ingest) by left joining fhir history table on member id.
+
+source: FHIR history table:- id
+target: JSON Leaf:- memberId
+
+
+
+NEW Configuration: https://dlsoipdimaintest2.blob.core.windows.net/dvu/Configs/uhcpdi-ei-cdm5/postpay-member-master/Config_Mem_UHC_CDM5.0.json
+
+SQL WH Code:
+
+var df  = spark.sql(f"""
+    SELECT DISTINCT
+        DOMAIN
+        ,SPEC_AND_VERSION
+        ,CLIENT_MASTER_ID
+        ,CLIENT_MASTER_NAME
+        ,OI_CLIENT_ID
+        ,OI_CLIENT_NAME
+        ,OI_CORRELATION_ID
+        ,OI_RUN_ID
+        ,OI_SOURCE_FILE_NAME
+        ,"{parquetFilePath}" as PARQUET_FILE_PATH
+        ,cast(to_timestamp("{startTime}",'yyyy-MM-dd HH:mm:ss') as DATE) as OI_PARQUET_FILE_DTM
+        ,"{customerPipeline}" as PIPELINE
+        ,COUNT(*) as RECORDS
+        ,to_timestamp("{startTime}",'yyyy-MM-dd HH:mm:ss') as BATCH_START_TIME
+        ,to_timestamp("{endTime}",'yyyy-MM-dd HH:mm:ss') as BATCH_END_TIME
+        ,"{batchDuration}" as DURATION
+        , "{chaseProcessId}" as PROCESS_ID
+        ,"{pipelineConfiguration}" as PIPELINE_CONFIG
+        ,"{cdgPath}" as COMMON_DATA_GUIDE
+        ,to_timestamp("{startTime}",'yyyy-MM-dd HH:mm:ss') as LOAD_DATE_TIME
+    FROM {globalTempTable}
+    GROUP BY DOMAIN,SPEC_AND_VERSION,CLIENT_MASTER_ID,CLIENT_MASTER_NAME,OI_CLIENT_ID,OI_CLIENT_NAME,OI_CORRELATION_ID,OI_RUN_ID,OI_SOURCE_FILE_NAME
+          """
+        ).createOrReplaceGlobalTempView(f"{customer.replace('-','_')}_{correlationId.replace('-','_')}_dwaas_{domain.replace('-','_')}_manifest")
+ 
+# push global temp table output to adf pipeline from Databricks Notebook
+dbutils.notebook.exit(f"{customer.replace('-','_')}_{correlationId.replace('-','_')}_dwaas_{domain.replace('-','_')}_manifest")
+
+
+NEXT STEPS:::::
+
+JSON Leaf records: 1098249
+
+Updated JSON Leaf mastered table records: 1114927
+
+duplicates: 16,678 (need to dig deep into max and dedup logics on memberIds)

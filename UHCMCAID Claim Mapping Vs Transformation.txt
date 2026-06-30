@@ -1,0 +1,132 @@
+1) payerClaimAdjudicationDate CDM Field:
+
+Current Transformation Logic: cast(null as string)
+
+Current Mapping: CLAIM_PROCESS_DATE
+
+
+2) claimStatementFromDate CDM Field:
+
+Current Transformation Logic: MAX(STATEMENT_FROM) OVER(PARTITION BY CLAIM_ID, SUB_LINE_CODE ORDER BY POST_DATE)
+
+Current Mapping: STATEMENT_FROM
+
+
+3) claimStatementToDate CDM Field:
+
+Current Transformation Logic: MAX(STATEMENT_TO) OVER(PARTITION BY CLAIM_ID, SUB_LINE_CODE ORDER BY POST_DATE)
+
+Current Mapping: STATEMENT_TO
+
+
+4) patientClientMasterId CDM Field:
+
+Current Transformation Logic: MEMBER_MASTER_IDENTIFIER
+
+Current Mapping: Member Master ID
+
+
+5) patientAdmissionDate CDM Field:
+
+Current Transformation Logic: date_format(to_timestamp(ADMISSION_DATE, 'yyyyMMddHHmm'), 'yyyyMMdd')
+
+Current Mapping: regexp_replace(date_format((ADMISSION_DATE),'yyyyMMdd'),'\\\\[^0-9]','')
+
+
+6) patientDischargeDate CDM Field:
+
+Current Transformation Logic: MAX(DISCHARGE_DATE) OVER(PARTITION BY CLAIM_ID, SUB_LINE_CODE ORDER BY POST_DATE)
+
+Current Mapping:DISCHARGE_DATE
+
+
+7) adjudicatedDrgSeverityLevelOfIllness CDM Field:
+
+Current Transformation Logic: SEVERITY_OF_ILLNESS
+
+Current Mapping: N/A
+
+
+8) otherDxSequenceNumber02 CDM Field:
+
+Current Transformation Logic: case when otherDxCode02 is not null then 2 else cast(null as integer) end
+
+Current Mapping: case when otherDxCode02 is not null then 3 else cast(null as integer) end
+
+
+9) claimHeaderClientFieldsLabel CDM Field:
+
+Current Transformation Logic: case when USER_DEFINED_1 is not null then 'CUSTOM_USER_DEFINED_1' else cast(null as string) end
+
+Current Mapping: case when USER_DEFINED_1 is not null then 'CUSTOM_LineofBusiness' else cast(null as string) end
+
+
+10) claimHeaderClientFieldsSequenceNumber02 CDM Field:
+
+Current Transformation Logic: case when claimType is not null then 2 else cast(null as integer) end
+
+Current Mapping: case when USER_DEFINED_2 is not null then 2 else cast(null as string) end
+
+
+11) claimHeaderClientFieldsLabel02 CDM Field:
+
+Current Transformation Logic: case when claimType is not null then 'CUSTOM_ClaimType' else cast(null as string) end
+
+Current Mapping: case when USER_DEFINED_2 is not null then 'CUSTOM_ClaimType' else cast(null as string) end
+
+12) claimHeaderClientFieldsValue CDM Field:
+
+Current Transformation Logic: case when claimType is not null then claimType else cast(null as string) end
+
+Current Mapping: case when USER_DEFINED_2  is not null then USER_DEFINED_2  else cast(null as integer) end
+
+13) linePlaceOfServiceCode CDM Field:
+
+Current Transformation Logic: CLAIM_PLACE_OF_SERVICE_CODE
+
+Current Mapping: MAX(CLAIM_PLACE_OF_SERVICE_CODE) OVER(PARTITION BY CLAIM_ID, SUB_LINE_CODE ORDER BY POST_DATE desc)
+
+14) lineDrugCode CDM Field:
+
+Current Transformation Logic: NDC
+
+Current Mapping: CASE WHEN lineDrugCode IS NOT NUMERIC THEN 'N4' ELSE cast(NULL as string) END
+
+
+15) lineDrugCodeType CDM Field:
+
+Current Transformation Logic: CASE WHEN lineDrugCode IS NOT NULL THEN 'N4' ELSE cast(NULL as string) END
+
+Current Mapping: WHEN NDC IS NUMERIC THEN NDC ELSE CAST NULL as string 
+
+16) lineRenderingProviderClientId CDM Field:
+
+Current Transformation Logic: MAX(CASE WHEN PROVIDER_TYPE = 'RENDERING' THEN PROVIDER_IDENTIFIER ELSE CAST(NULL AS STRING) END) OVER (PARTITION BY medicalClaimRecordDerivedKey,CLAIM_ID,SUB_LINE_CODE)
+
+Current Mapping: CASE WHEN PROVIDER_TYPE = 'RENDERING' THEN PROVIDER_IDENTIFIER ELSE NULL END
+
+17) lineClientFieldsSequenceNumber CDM Field:
+
+Current Transformation Logic: case when PROCEDURE_QUALIFIER is not null then 1 else cast(null as integer) end
+
+Current Mapping: N/A
+
+18) lineClientFieldsLabel CDM Field:
+
+Current Transformation Logic: case when PROCEDURE_QUALIFIER is not null then 'CUSTOM_PROCEDURE_QUALIFIER' else cast(null as string) end
+
+Current Mapping: N/A
+
+19) lineClientFieldsValue CDM Field:
+
+Current Transformation Logic: CASE WHEN CPT_CODE_DIM_ID is not null OR CPT_CODE_DIM_ID <> -1 then PROCEDURE_QUALIFIER else cast(null as string) END
+
+Current Mapping: N/A
+
+20) lineClientFieldsValueDescription CDM Field:
+
+Current Transformation Logic: cast (null as string)
+
+Current Mapping: N/A
+
+
